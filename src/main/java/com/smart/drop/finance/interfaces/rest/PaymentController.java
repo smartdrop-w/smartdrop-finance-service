@@ -50,20 +50,6 @@ public class PaymentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(toPaymentResponse(payment));
     }
 
-    @GetMapping("/subscription/{subscriptionId}")
-    @Operation(summary = "Get payments by subscription ID", description = "Retrieves all payment transactions executed for a subscription")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Payments retrieved successfully"),
-            @ApiResponse(responseCode = "500", description = "Internal server error")
-    })
-    public ResponseEntity<List<PaymentResponse>> getPaymentsBySubscription(@PathVariable Integer subscriptionId) {
-        List<PaymentResponse> data = paymentService.getPaymentsBySubscriptionId(subscriptionId)
-                .stream()
-                .map(this::toPaymentResponse)
-                .toList();
-        return ResponseEntity.ok(data);
-    }
-
     @GetMapping("/subscription/{subscriptionId}/invoices")
     @Operation(summary = "Get invoices by subscription ID", description = "Retrieves all issued invoices for a subscription")
     @ApiResponses(value = {
@@ -76,19 +62,6 @@ public class PaymentController {
                 .map(this::toInvoiceResponse)
                 .toList();
         return ResponseEntity.ok(data);
-    }
-
-    @GetMapping("/invoices/{invoiceId}")
-    @Operation(summary = "Get invoice by ID", description = "Retrieves an invoice by its unique billing identifier")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Invoice found"),
-            @ApiResponse(responseCode = "404", description = "Invoice not found"),
-            @ApiResponse(responseCode = "500", description = "Internal server error")
-    })
-    public ResponseEntity<InvoiceResponse> getInvoiceById(@PathVariable Integer invoiceId) {
-        return paymentService.getInvoiceById(invoiceId)
-                .map(inv -> ResponseEntity.ok(toInvoiceResponse(inv)))
-                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     private PaymentResponse toPaymentResponse(Payment payment) {
