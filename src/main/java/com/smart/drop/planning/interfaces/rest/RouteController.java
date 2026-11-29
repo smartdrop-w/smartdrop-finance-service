@@ -63,19 +63,6 @@ public class RouteController {
         return ResponseEntity.ok(data);
     }
 
-    @GetMapping("/carriers/{carrierId}")
-    @Operation(summary = "Get carrier by ID", description = "Retrieves details of a specific logistics carrier")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Carrier found"),
-            @ApiResponse(responseCode = "404", description = "Carrier not found"),
-            @ApiResponse(responseCode = "500", description = "Internal server error")
-    })
-    public ResponseEntity<CarrierResponse> getCarrierById(@PathVariable Integer carrierId) {
-        return assignmentService.getCarrierById(carrierId)
-                .map(carrier -> ResponseEntity.ok(toCarrierResponse(carrier)))
-                .orElseGet(() -> ResponseEntity.notFound().build());
-    }
-
     @PutMapping("/carriers/{carrierId}/status")
     @Operation(summary = "Update carrier operational status", description = "Updates carrier status (e.g., ACTIVE, INACTIVE, BUSY)")
     @ApiResponses(value = {
@@ -115,30 +102,6 @@ public class RouteController {
     })
     public ResponseEntity<List<RouteResponse>> getRoutes() {
         List<RouteResponse> data = routeService.getAll().stream().map(this::toRouteResponse).toList();
-        return ResponseEntity.ok(data);
-    }
-
-    @GetMapping("/routes/{routeId}")
-    @Operation(summary = "Get route by ID", description = "Retrieves details of a specific water delivery route")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Route found"),
-            @ApiResponse(responseCode = "404", description = "Route not found"),
-            @ApiResponse(responseCode = "500", description = "Internal server error")
-    })
-    public ResponseEntity<RouteResponse> getRouteById(@PathVariable Integer routeId) {
-        return routeService.getById(routeId)
-                .map(route -> ResponseEntity.ok(toRouteResponse(route)))
-                .orElseGet(() -> ResponseEntity.notFound().build());
-    }
-
-    @GetMapping("/routes/carrier/{carrierId}")
-    @Operation(summary = "Get routes by carrier ID", description = "Retrieves all routes assigned to a specific carrier")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Routes retrieved successfully"),
-            @ApiResponse(responseCode = "500", description = "Internal server error")
-    })
-    public ResponseEntity<List<RouteResponse>> getRoutesByCarrier(@PathVariable Integer carrierId) {
-        List<RouteResponse> data = routeService.getByCarrier(carrierId).stream().map(this::toRouteResponse).toList();
         return ResponseEntity.ok(data);
     }
 
