@@ -30,7 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping({"/api/v1/finance/subscriptions", "/api/smartdrop/finance/subscriptions"})
+@RequestMapping("/api/v1/finance/subscriptions")
 @Tag(name = "Subscriptions", description = "Subscription plans, customer subscriptions lifecycle, and auto-renewal management")
 public class SubscriptionController {
 
@@ -68,18 +68,6 @@ public class SubscriptionController {
         return ResponseEntity.ok(data);
     }
 
-    @GetMapping("/plans/{planId}")
-    @Operation(summary = "Get subscription plan by ID", description = "Retrieves a specific subscription plan by its identifier")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Plan found"),
-            @ApiResponse(responseCode = "404", description = "Plan not found"),
-            @ApiResponse(responseCode = "500", description = "Internal server error")
-    })
-    public ResponseEntity<SubscriptionPlanResponse> getPlanById(@PathVariable Integer planId) {
-        SubscriptionPlan plan = paymentService.getPlanById(planId);
-        return ResponseEntity.ok(toPlanResponse(plan));
-    }
-
     @PostMapping
     @Operation(summary = "Create user subscription", description = "Subscribes a customer to a specified plan tier")
     @ApiResponses(value = {
@@ -97,18 +85,6 @@ public class SubscriptionController {
         return ResponseEntity.status(HttpStatus.CREATED).body(toSubscriptionResponse(subscription));
     }
 
-    @GetMapping("/{subscriptionId}")
-    @Operation(summary = "Get subscription by ID", description = "Retrieves detailed subscription information including invoices and payments")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Subscription found"),
-            @ApiResponse(responseCode = "404", description = "Subscription not found"),
-            @ApiResponse(responseCode = "500", description = "Internal server error")
-    })
-    public ResponseEntity<SubscriptionResponse> getSubscription(@PathVariable Integer subscriptionId) {
-        Subscription subscription = paymentService.getSubscriptionById(subscriptionId);
-        return ResponseEntity.ok(toSubscriptionResponse(subscription));
-    }
-
     @GetMapping("/user/{userId}")
     @Operation(summary = "Get subscriptions by user ID", description = "Retrieves all subscriptions owned by a specific user")
     @ApiResponses(value = {
@@ -121,21 +97,6 @@ public class SubscriptionController {
                 .map(this::toSubscriptionResponse)
                 .toList();
         return ResponseEntity.ok(data);
-    }
-
-    @PutMapping("/{subscriptionId}/status")
-    @Operation(summary = "Update subscription status", description = "Modifies subscription lifecycle status (ACTIVE, SUSPENDED, CANCELLED)")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Subscription status updated successfully"),
-            @ApiResponse(responseCode = "404", description = "Subscription not found"),
-            @ApiResponse(responseCode = "500", description = "Internal server error")
-    })
-    public ResponseEntity<SubscriptionResponse> updateStatus(
-            @PathVariable Integer subscriptionId,
-            @RequestBody UpdateSubscriptionStatusRequest request
-    ) {
-        Subscription updated = paymentService.updateSubscriptionStatus(subscriptionId, request.status());
-        return ResponseEntity.ok(toSubscriptionResponse(updated));
     }
 
     @PutMapping("/{subscriptionId}/auto-renew")
